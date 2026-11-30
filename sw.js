@@ -1,5 +1,5 @@
-// 定義快取名稱與版本號 (v3: 支援小說深層連結與忽略網址參數匹配)
-const CACHE_NAME = 'ai-works-cache-v3';
+// 定義快取名稱與版本號 (v4: 支援原生 dialog 與現代化前端優化)
+const CACHE_NAME = 'ai-works-cache-v4';
 
 // 定義需要被快取的靜態檔案清單
 const urlsToCache = [

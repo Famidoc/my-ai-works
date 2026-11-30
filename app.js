@@ -77,7 +77,7 @@ async function safeFetchJson(url, options = {}, retries = 2, delayMs = 1500, tim
       try {
         json = JSON.parse(rawText);
       } catch (e) {
-        throw new Error('資料格式解析失敗: ' + e.message);
+        throw new Error('資料格式解析失敗: ' + e.message, { cause: e });
       }
       
       return json;
@@ -271,7 +271,7 @@ function updateGallery() {
   const containerId = 'gallery-' + (currentType === 'apps' ? 'apps' : (currentType === 'novel' ? 'novels' : currentType + 's'));
   const container = document.getElementById(containerId);
   if (container) {
-    container.innerHTML = '';
+    container.replaceChildren();
     currentRenderedCount = 0;
     loadMoreItems();
   }
@@ -352,8 +352,10 @@ function openModal(item) {
   fetch(`${GAS_URL}?action=updateViewCount&resourceId=${item.id}`).catch(e => console.log(e));
   
   renderModalContent(item);
-  document.getElementById('modal').style.display = 'block'; 
-  document.body.style.overflow = 'hidden';
+  const modalEl = document.getElementById('modal');
+  if (modalEl && !modalEl.open) {
+    modalEl.showModal();
+  }
 }
 
 function renderModalContent(explicitItem = null) {
@@ -371,7 +373,9 @@ function renderModalContent(explicitItem = null) {
     <span id="modal-cmt-count" style="font-size: 1.1rem; color: var(--neon-yellow); margin-left: 15px;">${commentIconModal}${item.commentCount || 0}</span>`;
   
   tag.innerText = item.tag || (item.type.toUpperCase() + ' WORK');
-  container.innerHTML = ''; desc.innerHTML = ''; actionsContainer.innerHTML = ''; 
+  container.replaceChildren();
+  desc.replaceChildren();
+  actionsContainer.replaceChildren();
 
   let realId = item.id.includes('@') ? item.id.split('@')[0] : item.id;
   if (item.type.toLowerCase() === 'video') {
@@ -383,6 +387,7 @@ function renderModalContent(explicitItem = null) {
       const docBtn = document.createElement('a'); 
       docBtn.href = item.desc; 
       docBtn.target = "_blank"; 
+      docBtn.rel = "noopener noreferrer";
       docBtn.className = "doc-btn"; 
       docBtn.innerText = "閱讀安裝及使用說明";
       actionsContainer.appendChild(docBtn); 
@@ -435,7 +440,7 @@ function fetchComments(resourceId) {
       if(json.status === 'success') {
         currentComments = (json.data || []).reverse();
         renderedCommentCount = 0;
-        document.getElementById('comments-list').innerHTML = '';
+        document.getElementById('comments-list').replaceChildren();
         if (currentComments.length === 0) {
           document.getElementById('comments-list').innerHTML = '尚無留言。';
         } else {
@@ -606,8 +611,14 @@ function changeSlide(n) {
   openModal(currentList[currentIndex]);
 }
 
-function closeModalDirect() { document.getElementById('modal').style.display = 'none'; document.body.style.overflow = ''; }
-function closeModal(e) { if (e.target.id === 'modal') closeModalDirect(); }
+function closeModalDirect() {
+  const modalEl = document.getElementById('modal');
+  if (modalEl && modalEl.open) modalEl.close();
+}
+function closeModal(e) {
+  const modalEl = document.getElementById('modal');
+  if (e && e.target === modalEl) closeModalDirect();
+}
 function filterData() { currentKeyword = document.getElementById('searchInput').value.toLowerCase(); updateGallery(); }
 
 // ==========================================
@@ -666,8 +677,10 @@ function openNovelModal(item, targetChapterIndex = null) {
     showNovelOverview();
   }
   
-  document.getElementById('novel-modal').style.display = 'block';
-  document.body.style.overflow = 'hidden';
+  const novelModal = document.getElementById('novel-modal');
+  if (novelModal && !novelModal.open) {
+    novelModal.showModal();
+  }
 }
 
 function getCleanChapterTitle(index, rawTitle) {
@@ -691,7 +704,7 @@ function populateChapterSelectAndTOC(chapters) {
   const select = document.getElementById('novel-chapter-select');
   const tocList = document.getElementById('novel-toc-list');
   select.innerHTML = '<option value="0">📑 書籍概覽與目錄</option>';
-  tocList.innerHTML = '';
+  tocList.replaceChildren();
   
   if (chapters.length === 0) {
     tocList.innerHTML = '<div style="color: #888; grid-column: 1 / -1; text-align: center; padding: 20px;">作者目前正準備上架各章節，敬請期待！</div>';
@@ -882,14 +895,15 @@ function adjustFontSize(delta) {
 }
 
 function closeNovelModal(event) {
-  if (event.target === document.getElementById('novel-modal')) {
+  const novelModal = document.getElementById('novel-modal');
+  if (event && event.target === novelModal) {
     closeNovelModalDirect();
   }
 }
 
 function closeNovelModalDirect() {
-  document.getElementById('novel-modal').style.display = 'none';
-  document.body.style.overflow = '';
+  const novelModal = document.getElementById('novel-modal');
+  if (novelModal && novelModal.open) novelModal.close();
 }
 
 // 章節留言功能
@@ -908,7 +922,7 @@ function fetchChapterComments(chapterId) {
 
 function renderChapterComments(comments) {
   const listEl = document.getElementById('chapter-comments-list');
-  listEl.innerHTML = '';
+  listEl.replaceChildren();
   if (!comments || comments.length === 0) {
     listEl.innerHTML = '<div class="comments-status">目前尚無留言，歡迎發表您對本章的想法！</div>';
     return;
@@ -977,3 +991,28 @@ function escapeHtml(text) {
   const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
   return String(text).replace(/[&<>"']/g, m => map[m]);
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const mainModal = document.getElementById('modal');
+  if (mainModal) {
+    mainModal.addEventListener('close', () => {
+      document.getElementById('modal-media-container')?.replaceChildren();
+    });
+  }
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+      let pressedOutside = false;
+      const isOutsideCard = (e) => {
+        const card = dlg.querySelector('.modal-content, .novel-modal-content');
+        if (!card) return e.target === dlg;
+        if (e.target.closest?.('.nav-btn')) return false;
+        const r = card.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      dlg.addEventListener('pointerdown', (e) => { pressedOutside = isOutsideCard(e); });
+      dlg.addEventListener('pointerup', (e) => {
+        if (pressedOutside && isOutsideCard(e) && dlg.open) dlg.close();
+      });
+    }
+  }
+});

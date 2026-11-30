@@ -8,11 +8,12 @@
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0b0c10">
+    <meta name="color-scheme" content="dark">
     <link rel="apple-touch-icon" href="favicon.png">
     <link rel="icon" sizes="192x192" href="favicon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    <link rel="stylesheet" href="style.css?v=20261013">
+    <link rel="stylesheet" href="style.css?v=20261130">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-XLWN2XBQ5F"></script>
     <script>
@@ -36,8 +37,8 @@
           <h2>張文華 (Famidoc Chang)</h2>
           <p>歡迎來到我的 AI 創作宇宙！我是一個已退休，熱愛AI，的家庭醫學科專科醫師。這裡記錄了我利用 AI 探索科幻與情感邊界的旅程。科幻敘事、視覺藝術、醫學、宇宙、與程式設計的結合。</p>
           <div class="social-btn-group">
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=famidoctor@gmail.com&su=Hi_Famidoc" target="_blank" class="social-link">EMAIL ME</a>
-            <a href="https://www.facebook.com/zhang.wen.hua.948904/" target="_blank" class="social-link">FACEBOOK</a>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=famidoctor@gmail.com&su=Hi_Famidoc" target="_blank" rel="noopener noreferrer" class="social-link">EMAIL ME</a>
+            <a href="https://www.facebook.com/zhang.wen.hua.948904/" target="_blank" rel="noopener noreferrer" class="social-link">FACEBOOK</a>
           </div>
         </div>
         <div class="profile-right">
@@ -78,10 +79,10 @@
     <div id="gallery-apps" class="gallery-section"></div>
     <div id="gallery-novels" class="gallery-section"></div>
 
-    <div id="modal" class="modal-overlay" onclick="closeModal(event)">
+    <dialog id="modal" class="modal-overlay" closedby="any" aria-labelledby="modal-title">
       <div class="nav-btn prev" onclick="changeSlide(-1)">&#10094;</div>
       <div class="nav-btn next" onclick="changeSlide(1)">&#10095;</div>
-      <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-content">
         <div class="close-btn" onclick="closeModalDirect()">×</div>
         <div id="modal-media-container" class="modal-body"></div>
         <div class="modal-info">
@@ -103,11 +104,11 @@
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <!-- 專屬沉浸式小說閱讀彈窗 -->
-    <div id="novel-modal" class="modal-overlay" onclick="closeNovelModal(event)">
-      <div class="novel-modal-content" onclick="event.stopPropagation()">
+    <dialog id="novel-modal" class="modal-overlay" closedby="any" aria-labelledby="novel-toolbar-title">
+      <div class="novel-modal-content">
         <div class="close-btn" onclick="closeNovelModalDirect()">×</div>
         
         <!-- 閱讀器工具列 -->
@@ -203,18 +204,18 @@
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <div id="backToTop" class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
     </div>
 
-    <script src="app.js?v=20261013"></script>
+    <script src="app.js?v=20261130"></script>
     <footer>&copy; 2026 <span>Famidoc Chang</span>. All Rights Reserved.<br>Powered by AI & GitHub Pages.</footer>
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js?v=20261013')
+          navigator.serviceWorker.register('./sw.js?v=20261130')
             .then(registration => {
               console.log('ServiceWorker 註冊成功，範圍為: ', registration.scope);
             })
